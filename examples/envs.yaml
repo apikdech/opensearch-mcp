@@ -1,0 +1,54 @@
+# Env file: one file that opensearch-mcp and sentry-mcp can share (envs_file
+# in each config). Each tool reads the keys it needs. All names, hosts and
+# namespaces here are placeholders: set your own.
+defaults:
+  repo: example-backend              # repo of each service unless the service names another
+  version_json_path: "$.version"     # where the health response holds the deployed version
+  # Must be a keyword field: on a text field the filter matches nothing.
+  namespace_field: kubernetes.namespace.keyword
+  time_field: "@timestamp"
+
+repos:
+  # web_url (optional): the web page of the repo.
+  example-backend: { web_url: https://github.com/example/example-backend }
+  example-frontend: { web_url: https://github.com/example/example-frontend }
+
+envs:
+  app-staging:
+    also_called: [staging]           # another name for the env
+    index: "app-logs*"
+    namespace: example-staging
+    upstream: [example-worker-staging]   # more namespaces, logs only
+    database: example_staging
+    health:
+      be: https://api.staging.example.com/health
+      ui: { url: https://staging.example.com/api/health, repo: example-frontend }
+    sentry:                          # sentry-mcp: the instance, and each project with its Sentry environment
+      instance: sentry-example
+      projects:
+        example-backend: staging
+        example-frontend: staging
+  app-prod:                          # no database
+    also_called: [production]
+    index: "app-logs*"
+    namespace: example-prod
+    # message_field: message         # the field with the log text; default message
+    health:
+      be: https://api.example.com/health
+      ui: { url: https://www.example.com/api/health, repo: example-frontend }
+    sentry:
+      instance: sentry-example-prod
+      projects:
+        example-backend: production
+        example-frontend: production
+  app-es-prod:                       # logs on a second cluster
+    also_called: [es production]
+    cluster: es-prod                 # a clusters key of opensearch-mcp.yaml; leave out for the default cluster
+    index: "app-logs*"
+    namespace: example-es-prod
+    health:                          # this service reports its version in another field
+      be: { url: https://api.es.example.com/health, version: { json_path: "$.build_id" } }
+    sentry:
+      instance: sentry-example
+      projects:
+        example-backend: es-production

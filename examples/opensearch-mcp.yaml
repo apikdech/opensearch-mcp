@@ -1,0 +1,40 @@
+# opensearch-mcp: read-only log search for an agent. Passwords and
+# tokens come only from the env vars named here, never from this file.
+listen: 127.0.0.1:8091
+opensearch:
+  url: https://opensearch.example.internal:9200   # placeholder: set the real URL
+  username: debug-readonly                        # placeholder
+  password_env: OPENSEARCH_PASSWORD
+  ca_file: ""                  # optional extra CA; TLS verification is always on
+# More log clusters, by name. An env of the env file uses one with
+# "cluster: <name>"; an env without it uses opensearch above. Elasticsearch 8
+# works too: the server calls only _search and _field_caps.
+clusters:
+  es-prod:
+    url: https://es-prod.example.com:9243
+    username: debug-readonly                      # placeholder
+    password_env: ES_PROD_PASSWORD
+# Envs, indices, namespaces and the time and namespace fields are in the env
+# file (examples/envs.yaml), which other tools can share. Every tool needs
+# an env from it. The namespace field must be a keyword field: the server warns
+# on the first call if it is not.
+envs_file: /etc/opensearch-mcp/envs.yaml
+# Default _source fields of search. Check them with the `fields` tool against
+# the real index mapping. For an env with message_field, that field replaces
+# "message".
+default_fields: ["@timestamp", "kubernetes.namespace", "kubernetes.container.name", "kubernetes.deployment.name", "otelTraceID", "level", "message"]
+# Field that query text without a field name searches (query_string
+# default_field). Without it OpenSearch expands to "*", which fails on daily
+# log indices with more than 1024 fields. Default: message.
+# query_default_field: message
+# Markers that mark an error inside a long log line (case-sensitive, in
+# priority order). These are the defaults; uncomment to change them.
+# error_markers: ["'msg':", "\"msg\":", "error_message", "Error:", "Exception", "Traceback"]
+token_env: OPENSEARCH_MCP_TOKEN          # bearer the proxy sends; >= 32 chars
+limits:
+  max_window: 168h      # 7 days
+  max_size: 100
+  max_message_chars: 2000
+  max_result_bytes: 102400
+  search_timeout: 20s
+  max_buckets: 200

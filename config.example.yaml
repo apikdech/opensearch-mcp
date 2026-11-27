@@ -1,0 +1,27 @@
+# opensearch-mcp config. Passwords and the bearer token come only from the
+# environment variables named here, never from this file.
+listen: 127.0.0.1:8091            # HTTP mode only; stdio ignores it
+opensearch:                       # the default cluster
+  url: https://opensearch.example.com:9200   # must be https
+  username: readonly
+  password_env: OPENSEARCH_PASSWORD
+  ca_file: ""                     # optional extra CA; TLS verification is always on
+# More clusters, by name. An env of the env file picks one with
+# "cluster: <name>"; an env without it uses opensearch above.
+clusters:
+  es-prod:
+    url: https://es-prod.example.com:9243
+    username: readonly
+    password_env: ES_PROD_PASSWORD
+envs_file: ./envs.yaml            # see "Env file" in the README
+token_env: OPENSEARCH_MCP_TOKEN   # HTTP mode: bearer token variable, >= 32 chars
+# default_fields: ["@timestamp", "level", "message"]   # default _source fields of search
+# query_default_field: message    # field that query text without a field name searches
+# error_markers: ["Error:", "Exception", "Traceback"]   # case-sensitive, in priority order
+limits:
+  max_window: 168h
+  max_size: 100
+  max_message_chars: 2000
+  max_result_bytes: 102400
+  search_timeout: 20s
+  max_buckets: 200

@@ -1,0 +1,31 @@
+defaults:
+  repo: example-backend
+  version_json_path: "$.version_number"
+  namespace_field: kubernetes.namespace.keyword
+  time_field: "@timestamp"
+
+repos:
+  example-backend: {}
+  example-frontend: { ref: main }
+
+envs:
+  app-staging:
+    also_called: [staging]
+    index: app-logs*
+    namespace: example-staging
+    upstream: [example-worker-staging]
+    database: example_staging
+    health:
+      ui: https://staging.example.com/api/health
+      be: https://api.staging.example.com/health
+  app-prod:
+    also_called: [production]
+    index: app-logs*
+    namespace: example-prod
+    health:
+      be: https://api.example.com/health
+  app-dev:
+    also_called: [development]
+    index: app-logs*
+    namespace: example-dev
+    database: example_dev
